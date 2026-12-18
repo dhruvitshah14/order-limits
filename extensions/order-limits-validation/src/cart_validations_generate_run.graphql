@@ -1,0 +1,28 @@
+query CartValidationsGenerateRunInput {
+  cart {
+    lines {
+      quantity
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          product {
+            id
+            title
+          }
+        }
+      }
+    }
+    cost {
+      subtotalAmount {
+        amount
+        currencyCode
+      }
+    }
+  }
+  presentmentCurrencyRate
+  validation {
+    metafield(namespace: "$app:order-limits", key: "rules") {
+      jsonValue
+    }
+  }
+}

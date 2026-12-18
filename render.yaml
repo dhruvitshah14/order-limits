@@ -1,0 +1,20 @@
+# Render Blueprint: one free web service built from the Dockerfile. No database.
+# Secrets marked sync: false are typed into the Render dashboard, never committed.
+services:
+  - type: web
+    name: order-limits
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /
+    envVars:
+      - key: SHOPIFY_API_KEY # Client ID from the Dev Dashboard
+        sync: false
+      - key: SHOPIFY_API_SECRET # Client secret from the Dev Dashboard
+        sync: false
+      - key: SHOPIFY_APP_URL # https://<service>.onrender.com
+        sync: false
+      - key: SCOPES
+        value: read_products,write_validations
+      - key: SHOPIFY_BILLING_TEST # test charges only, never billed
+        value: "true"

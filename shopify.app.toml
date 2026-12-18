@@ -1,0 +1,31 @@
+# This file stores configurations for your Shopify app.
+# client_id and the URLs are filled in once the app exists in the Dev Dashboard
+# and is hosted.
+client_id = ""
+application_url = "https://order-limits.onrender.com"
+embedded = true
+name = "Order Limits"
+
+[access_scopes]
+# read_products: choose products for rules. write_validations: turn on the
+# checkout rule that enforces the limits.
+scopes = "read_products,write_validations"
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = ["app/uninstalled"]
+
+  # Mandatory privacy webhooks for App Store apps.
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/compliance"
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+
+[auth]
+redirect_urls = [ "https://order-limits.onrender.com/auth/callback" ]
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = false

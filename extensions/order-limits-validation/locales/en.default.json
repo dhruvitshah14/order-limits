@@ -1,0 +1,4 @@
+{
+  "name": "Order Limits",
+  "description": "Enforces minimum, maximum and multiple-of quantity limits at checkout"
+}
