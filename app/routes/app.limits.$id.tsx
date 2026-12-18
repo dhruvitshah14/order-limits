@@ -50,7 +50,7 @@ export const action = async ({ request, params }: ActionFunctionArgs): Promise<{
 
     const isNew = !state.rules.products.some((p) => p.productId === parsed.value.productId);
     if (isNew) {
-      const plan = await getShopPlan(billing);
+      const plan = await getShopPlan(billing, session.shop);
       if (!canAddProductLimit(plan.isPro, state.rules.products.length)) {
         return { errors: { form: UPGRADE_FOR_MORE } };
       }

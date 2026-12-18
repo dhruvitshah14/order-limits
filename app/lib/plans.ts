@@ -13,3 +13,17 @@ export function canAddProductLimit(isPro: boolean, count: number): boolean {
 }
 
 export const UPGRADE_FOR_MORE = `The Free plan includes ${FREE_PRODUCT_LIMITS} product limits. Upgrade to Pro for unlimited product limits and cart-wide limits.`;
+
+/**
+ * Shops listed in PRO_TEST_SHOPS (comma-separated myshopify domains) get Pro
+ * without a charge. Only for testing on your own development store before the
+ * app can use Shopify Billing; remove the setting before launch.
+ */
+export function isProTestShop(shop: string, list: string | undefined): boolean {
+  if (!list) return false;
+  const wanted = shop.trim().toLowerCase();
+  return list
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .some((s) => s !== "" && s === wanted);
+}

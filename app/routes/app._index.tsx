@@ -20,8 +20,11 @@ import {
 import { enableValidation, getLimitsState, saveRules } from "../lib/validation.server";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { admin, billing } = await authenticate.admin(request);
-  const [state, plan] = await Promise.all([getLimitsState(admin), getShopPlan(billing)]);
+  const { admin, billing, session } = await authenticate.admin(request);
+  const [state, plan] = await Promise.all([
+    getLimitsState(admin),
+    getShopPlan(billing, session.shop),
+  ]);
   return {
     ...state,
     isPro: plan.isPro,
@@ -47,7 +50,7 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<ActionRes
     if (intent === "cart") {
       const parsed = parseCartRuleForm(form);
       if (!parsed.ok) return { ok: false, errors: parsed.errors };
-      const plan = await getShopPlan(billing);
+      const plan = await getShopPlan(billing, session.shop);
       if (!plan.isPro && hasCartRule(parsed.value)) {
         return { ok: false, errors: { form: "Cart-wide limits are part of Pro." } };
       }

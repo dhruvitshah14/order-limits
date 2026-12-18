@@ -17,8 +17,8 @@ import {
 } from "../lib/plans";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const { billing } = await authenticate.admin(request);
-  const plan = await getShopPlan(billing);
+  const { billing, session } = await authenticate.admin(request);
+  const plan = await getShopPlan(billing, session.shop);
   return { ...plan, isTest: BILLING_IS_TEST };
 };
 
@@ -42,7 +42,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
   if (intent === "cancel") {
     try {
-      const plan = await getShopPlan(billing);
+      const plan = await getShopPlan(billing, session.shop);
       if (plan.subscriptionId) {
         await billing.cancel({
           subscriptionId: plan.subscriptionId,
@@ -81,6 +81,12 @@ export default function Billing() {
       {result && "error" in result && (
         <s-banner tone="critical">{result.error}</s-banner>
       )}
+      {plan.isTestPro && (
+        <s-banner tone="warning" heading="Pro test switch is on">
+          This store has Pro through the PRO_TEST_SHOPS setting, without a
+          subscription. Remove that setting before launch.
+        </s-banner>
+      )}
       {plan.isTest && (
         <s-banner tone="info">
           Test mode: charges here are test charges and are never billed.
@@ -94,7 +100,7 @@ export default function Billing() {
               ? "Unlimited product limits and cart-wide limits."
               : `Up to ${FREE_PRODUCT_LIMITS} product limits.`}
           </s-paragraph>
-          {plan.isPro ? (
+          {plan.isTestPro ? null : plan.isPro ? (
             <s-button
               tone="critical"
               commandFor="cancel-modal"

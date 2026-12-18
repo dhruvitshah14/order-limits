@@ -3,6 +3,7 @@ api_version = "2026-07"
 [[extensions]]
 name = "t:name"
 handle = "order-limits-validation"
+uid = "25be5295-6c66-aa4b-4a04-792d88cbfd15e590e325"
 type = "function"
 description = "t:description"
 

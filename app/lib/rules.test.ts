@@ -10,7 +10,7 @@ import {
   removeProductRule,
   upsertProductRule,
 } from "./rules";
-import { canAddProductLimit, FREE_PRODUCT_LIMITS } from "./plans";
+import { canAddProductLimit, FREE_PRODUCT_LIMITS, isProTestShop } from "./plans";
 // The checkout function, so the stored shape and the check stay in step.
 import { checkLimits } from "../../extensions/order-limits-validation/src/limits.js";
 
@@ -139,5 +139,20 @@ describe("stored rules work with the checkout function", () => {
       presentmentCurrencyRate: "1.0",
     });
     expect(messages).toEqual(["Soap: the minimum is 2 units. Your cart has 1."]);
+  });
+});
+
+describe("isProTestShop", () => {
+  it("matches listed shops, ignoring case and spaces", () => {
+    expect(isProTestShop("Shop-A.myshopify.com", " shop-a.myshopify.com , shop-b.myshopify.com")).toBe(true);
+    expect(isProTestShop("shop-b.myshopify.com", "shop-a.myshopify.com,shop-b.myshopify.com")).toBe(true);
+  });
+
+  it("is off when unset, empty or for other shops", () => {
+    expect(isProTestShop("shop-a.myshopify.com", undefined)).toBe(false);
+    expect(isProTestShop("shop-a.myshopify.com", "")).toBe(false);
+    expect(isProTestShop("shop-a.myshopify.com", ",,")).toBe(false);
+    expect(isProTestShop("shop-c.myshopify.com", "shop-a.myshopify.com")).toBe(false);
+    expect(isProTestShop("shop-a.myshopify.com.evil.com", "shop-a.myshopify.com")).toBe(false);
   });
 });

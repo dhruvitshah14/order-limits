@@ -32,3 +32,11 @@ npm run build
 1. Create the app in the Shopify Dev Dashboard and put its Client ID in `shopify.app.toml`.
 2. Host the web app (Render free web service from `render.yaml`); set `SHOPIFY_API_KEY`, `SHOPIFY_API_SECRET` and `SHOPIFY_APP_URL`.
 3. `npm run deploy` (Shopify CLI) uploads the app configuration and the checkout function. It asks you to log in to Shopify the first time.
+
+## Testing Pro before launch
+
+Shopify only allows charges (even test charges) for apps with Public
+distribution. Until then, set `PRO_TEST_SHOPS` on the server to a
+comma-separated list of your own development stores (for example
+`my-dev-store.myshopify.com`); they get Pro without a charge, and the Plan page
+says so. Remove the setting before launch.
