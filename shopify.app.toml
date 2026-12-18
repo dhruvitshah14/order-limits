@@ -1,6 +1,6 @@
 # This file stores configurations for your Shopify app.
 client_id = "fb0375b11b48c50a28163a0ab8277cfe"
-application_url = "https://order-limits.onrender.com"
+application_url = "https://order-limits-96xv.onrender.com"
 embedded = true
 name = "Order Limits"
 
@@ -22,7 +22,7 @@ api_version = "2026-10"
   compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
 
 [auth]
-redirect_urls = [ "https://order-limits.onrender.com/auth/callback" ]
+redirect_urls = [ "https://order-limits-96xv.onrender.com/auth/callback" ]
 
 [build]
 include_config_on_deploy = true
