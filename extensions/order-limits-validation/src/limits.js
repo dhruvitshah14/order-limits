@@ -35,6 +35,11 @@ const units = (n) => `${n} ${n === 1 ? "unit" : "units"}`;
  * Returns one message per broken limit; an empty list lets checkout continue.
  * Bad or missing rules never block checkout.
  *
+ * Shopify also runs the check on every cart change (buyer journey step
+ * CART_INTERACTION) and refuses the change if there is a message. There only
+ * maximums apply: a minimum, a pack size or a minimum order value would stop
+ * customers from adding their first item. Everything applies at checkout.
+ *
  * @param {unknown} rawRules the JSON stored in the validation's metafield
  * @param {any} input the function input (cart lines, subtotal, currency rate)
  * @returns {string[]}
@@ -43,6 +48,7 @@ export function checkLimits(rawRules, input) {
   if (!rawRules || typeof rawRules !== "object") return [];
   const rules = /** @type {Rules} */ (rawRules);
   const lines = Array.isArray(input?.cart?.lines) ? input.cart.lines : [];
+  const inCart = input?.buyerJourney?.step === "CART_INTERACTION";
   /** @type {string[]} */
   const messages = [];
 
@@ -64,9 +70,9 @@ export function checkLimits(rawRules, input) {
     const entry = rule?.productId ? byProduct.get(rule.productId) : undefined;
     if (!entry || entry.quantity <= 0) continue; // limits only apply to products in the cart
     const name = entry.title || rule.title || "This product";
-    const min = limit(rule.min);
+    const min = inCart ? null : limit(rule.min);
     const max = limit(rule.max);
-    const multiple = limit(rule.multiple);
+    const multiple = inCart ? null : limit(rule.multiple);
     const have = entry.quantity;
 
     if (min !== null && have < min) {
@@ -80,7 +86,7 @@ export function checkLimits(rawRules, input) {
 
   const cart = rules.cart ?? {};
   if (totalItems > 0) {
-    const minItems = limit(cart.minItems);
+    const minItems = inCart ? null : limit(cart.minItems);
     const maxItems = limit(cart.maxItems);
     if (minItems !== null && totalItems < minItems) {
       messages.push(`Orders need at least ${units(minItems)}. Your cart has ${totalItems}.`);
@@ -90,7 +96,7 @@ export function checkLimits(rawRules, input) {
     }
 
     // The rule is in the shop's currency; the cart may be in the customer's.
-    const minSubtotal = amount(cart.minSubtotal);
+    const minSubtotal = inCart ? null : amount(cart.minSubtotal);
     const subtotal = Number(input?.cart?.cost?.subtotalAmount?.amount);
     if (minSubtotal !== null && Number.isFinite(subtotal)) {
       const rate = Number(input?.presentmentCurrencyRate) || 1;

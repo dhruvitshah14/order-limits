@@ -2,8 +2,8 @@
 import { checkLimits } from "./limits";
 
 /**
- * Shopify runs this at checkout. Every message returned blocks checkout until
- * the customer changes the cart.
+ * Shopify runs this on cart changes and at checkout. A message returned blocks
+ * the cart change, or checkout until the customer changes the cart.
  *
  * @param {any} input the result of cart_validations_generate_run.graphql
  */

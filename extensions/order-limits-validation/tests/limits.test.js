@@ -113,3 +113,44 @@ describe("cartValidationsGenerateRun", () => {
     expect(result.operations[0].validationAdd.errors).toEqual([]);
   });
 });
+
+describe("while the customer changes the cart", () => {
+  const inCart = (lines, subtotal = "10.00") => ({
+    ...input(lines, subtotal),
+    buyerJourney: { step: "CART_INTERACTION" },
+  });
+  const atCheckout = (lines, subtotal = "10.00") => ({
+    ...input(lines, subtotal),
+    buyerJourney: { step: "CHECKOUT_COMPLETION" },
+  });
+  const rules = {
+    products: [
+      { productId: SOAP, title: "Soap", min: 2, max: 5, multiple: null },
+      { productId: TEA, title: "Tea", min: null, max: null, multiple: 6 },
+    ],
+    cart: { minItems: 3, maxItems: 8, minSubtotal: 50 },
+  };
+
+  it("lets the first item in, however small the cart", () => {
+    expect(checkLimits(rules, inCart([line(SOAP, "Soap", 1)]))).toEqual([]);
+    expect(checkLimits(rules, inCart([line(TEA, "Tea", 1)]))).toEqual([]);
+  });
+
+  it("still blocks going over a maximum", () => {
+    expect(checkLimits(rules, inCart([line(SOAP, "Soap", 6)]))).toEqual([
+      "Soap: the maximum is 5 units per order. Your cart has 6.",
+    ]);
+    expect(checkLimits(rules, inCart([line(SOAP, "Soap", 4), line(TEA, "Tea", 6)]))).toEqual([
+      "Orders can have at most 8 units. Your cart has 10.",
+    ]);
+  });
+
+  it("applies minimums, pack sizes and order value at checkout", () => {
+    expect(checkLimits(rules, atCheckout([line(SOAP, "Soap", 1), line(TEA, "Tea", 1)]))).toEqual([
+      "Soap: the minimum is 2 units. Your cart has 1.",
+      "Tea: order in multiples of 6 (for example 6, 12). Your cart has 1.",
+      "Orders need at least 3 units. Your cart has 2.",
+      "The minimum order is 50.00 USD. Your cart is 10.00 USD.",
+    ]);
+  });
+});
