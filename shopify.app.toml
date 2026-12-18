@@ -1,7 +1,5 @@
 # This file stores configurations for your Shopify app.
-# client_id and the URLs are filled in once the app exists in the Dev Dashboard
-# and is hosted.
-client_id = ""
+client_id = "fb0375b11b48c50a28163a0ab8277cfe"
 application_url = "https://order-limits.onrender.com"
 embedded = true
 name = "Order Limits"
